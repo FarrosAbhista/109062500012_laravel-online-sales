@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REST API Reference — Pembatalan Pesanan | Ruang Belanja</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B0D11; --panel:#12151B; --panel2:#181C24; --line:#262B34;
+  --text:#EAE8E3; --dim:#8B919B; --faint:#5C626C;
+  --amber:#F0A63C; --amber-soft:rgba(240,166,60,.14);
+  --violet:#B9A5F7; --violet-soft:rgba(185,165,247,.14);
+  --teal:#5EEAD4; --green:#63E6A0; --green-soft:rgba(99,230,160,.12);
+  --red:#FF6A55; --red-soft:rgba(255,106,85,.12);
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --disp:'Bricolage Grotesque',sans-serif;
+  --body:'Public Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--text);font-family:var(--body);font-size:15px;line-height:1.65;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 500px at 85% -10%,rgba(240,166,60,.07),transparent 60%),
+             radial-gradient(700px 400px at -10% 30%,rgba(185,165,247,.05),transparent 60%);}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(600px 400px at 70% 0%,#000,transparent 75%);opacity:.14}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* topbar */
+.top{position:sticky;top:0;z-index:50;background:rgba(11,13,17,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:58px}
+.mark{width:30px;height:30px;border-radius:8px;background:linear-gradient(140deg,var(--amber),#c9762a);display:grid;place-items:center;font-family:var(--mono);font-weight:700;color:#1a1206;font-size:13px;flex:none}
+.brand{font-family:var(--disp);font-weight:700;letter-spacing:-.01em}
+.brand small{color:var(--dim);font-weight:400;font-family:var(--body)}
+.pill{font-family:var(--mono);font-size:11px;padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--dim)}
+.pill.live{border-color:rgba(99,230,160,.4);color:var(--green);display:flex;align-items:center;gap:6px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(99,230,160,.5)}50%{box-shadow:0 0 0 6px rgba(99,230,160,0)}}
+.top .sp{flex:1}
+.copyurl{font-family:var(--mono);font-size:12px;background:var(--panel2);border:1px solid var(--line);color:var(--dim);padding:7px 12px;border-radius:8px;cursor:pointer;transition:.2s;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copyurl:hover{color:var(--amber);border-color:rgba(240,166,60,.5)}
+
+/* hero */
+.hero{padding:72px 0 44px;display:grid;grid-template-columns:1.5fr .9fr;gap:48px;align-items:end}
+.eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.22em;color:var(--amber);text-transform:uppercase;margin-bottom:18px}
+h1{font-family:var(--disp);font-weight:800;letter-spacing:-.035em;line-height:.95;font-size:clamp(44px,7vw,84px)}
+h1 em{font-style:normal;color:var(--amber)}
+.sig{margin-top:26px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--violet);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mbadge{font-family:var(--mono);font-weight:700;font-size:13px;padding:5px 11px;border-radius:7px;background:var(--violet-soft);color:var(--violet);letter-spacing:.06em}
+.sig .path{font-family:var(--mono);font-size:15px;color:var(--text)}
+.sig .path b{color:var(--amber);font-weight:500}
+.lede{margin-top:20px;color:var(--dim);max-width:56ch;font-size:16px}
+.spec{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.spec h3{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--faint);padding:14px 18px;border-bottom:1px solid var(--line);text-transform:uppercase}
+.spec dl{padding:8px 0}
+.spec .row{display:flex;justify-content:space-between;gap:16px;padding:9px 18px;font-size:13.5px}
+.spec .row+.row{border-top:1px dashed rgba(38,43,52,.7)}
+.spec dt{color:var(--dim)}
+.spec dd{font-family:var(--mono);font-size:12.5px;text-align:right}
+.spec dd.g{color:var(--green)} .spec dd.v{color:var(--violet)}
+
+/* layout */
+.cols{display:grid;grid-template-columns:230px 1fr;gap:44px;padding-bottom:90px}
+nav.side{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto}
+nav.side a{display:block;padding:8px 12px;color:var(--dim);text-decoration:none;font-size:13.5px;border-left:2px solid var(--line);transition:.18s}
+nav.side a:hover{color:var(--text);background:var(--panel)}
+nav.side a.on{color:var(--amber);border-left-color:var(--amber);background:var(--amber-soft)}
+nav.side .grp{font-family:var(--mono);font-size:10.5px;letter-spacing:.2em;color:var(--faint);padding:16px 12px 6px;text-transform:uppercase}
+
+section{margin-bottom:64px;scroll-margin-top:84px}
+h2{font-family:var(--disp);font-weight:700;letter-spacing:-.02em;font-size:30px;margin-bottom:8px}
+h2 .n{font-family:var(--mono);font-size:14px;color:var(--amber);vertical-align:super;margin-right:8px}
+.sub{color:var(--dim);margin-bottom:24px;max-width:64ch}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.card+.card{margin-top:16px}
+.card>header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;background:var(--panel2)}
+.card>header h4{font-family:var(--disp);font-size:16px;font-weight:600}
+.card .bd{padding:20px}
+
+/* rules */
+.rules{counter-reset:r;display:grid;gap:14px}
+.rule{display:flex;gap:16px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;transition:.2s}
+.rule:hover{transform:translateX(4px);border-color:rgba(240,166,60,.4)}
+.rule::before{counter-increment:r;content:counter(r,decimal-leading-zero);font-family:var(--mono);font-weight:700;color:var(--amber);font-size:15px;flex:none;padding-top:1px}
+.rule b{display:block;font-size:14.5px}
+.rule span{color:var(--dim);font-size:13.5px}
+
+/* table */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid rgba(38,43,52,.6);vertical-align:top}
+tr:last-child td{border-bottom:none}
+td code, .mono{font-family:var(--mono);font-size:12.5px}
+td code{background:var(--panel2);padding:2px 7px;border-radius:5px;color:var(--teal)}
+.req{color:var(--red);font-family:var(--mono);font-size:11px}
+.opt{color:var(--faint);font-family:var(--mono);font-size:11px}
+
+/* code block */
+.code{position:relative;background:#080A0D;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code .bar{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.code .bar span{font-family:var(--mono);font-size:11px;color:var(--faint);letter-spacing:.1em}
+.code pre{padding:16px;overflow:auto;font-family:var(--mono);font-size:12.5px;line-height:1.7;color:#C9CED8}
+.copy{margin-left:auto;font-family:var(--mono);font-size:11px;background:transparent;border:1px solid var(--line);color:var(--dim);padding:4px 10px;border-radius:6px;cursor:pointer;transition:.2s}
+.copy:hover{color:var(--amber);border-color:var(--amber)}
+.copy.done{color:var(--green);border-color:var(--green)}
+.jk{color:#8FB8F0}.js{color:#E5C07B}.jn{color:#D19A66}.jb{color:#C678DD}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{font-family:var(--mono);font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:.18s}
+.tab:hover{color:var(--text)}
+.tab.on{background:var(--panel2);color:var(--text);border-color:var(--amber)}
+.tab .st{font-weight:700;margin-right:6px}
+.tab[data-t="200"] .st{color:var(--green)} .tab[data-t="422"] .st{color:var(--red)} .tab[data-t="404"] .st{color:var(--red)}
+.pane{display:none} .pane.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.statusline{display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;padding:6px 12px;border-radius:99px;margin-bottom:12px}
+.statusline.ok{background:var(--green-soft);color:var(--green)}
+.statusline.err{background:var(--red-soft);color:var(--red)}
+
+/* simulator */
+.sim{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.sim .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.chip{font-family:var(--mono);font-size:12px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;transition:.18s}
+.chip:hover{color:var(--text)}
+.chip.on{border-color:var(--amber);color:var(--amber);background:var(--amber-soft)}
+.sendbtn{font-family:var(--mono);font-weight:700;font-size:13px;padding:11px 26px;border-radius:9px;border:none;background:var(--amber);color:#1a1206;cursor:pointer;transition:.2s;letter-spacing:.04em}
+.sendbtn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(240,166,60,.3)}
+.sendbtn:disabled{opacity:.5;cursor:wait;transform:none;box-shadow:none}
+.simout{margin-top:18px;min-height:60px}
+.simout .line{font-family:var(--mono);font-size:12.5px;color:var(--dim);padding:3px 0;opacity:0;transform:translateX(-8px);animation:slidein .3s forwards}
+.simout .line b{color:var(--text)}
+@keyframes slidein{to{opacity:1;transform:none}}
+
+/* tests */
+.tests{display:grid;gap:10px}
+.test{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:13px 16px;font-family:var(--mono);font-size:12.5px}
+.test .tick{width:20px;height:20px;border-radius:50%;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-size:11px;flex:none}
+.test .nm{color:var(--text);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.test .ms{color:var(--faint)}
+.testbar{margin-top:14px;display:flex;gap:26px;flex-wrap:wrap}
+.stat b{font-family:var(--disp);font-size:34px;font-weight:800;letter-spacing:-.03em;display:block;line-height:1}
+.stat span{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.stat.g b{color:var(--green)} .stat.a b{color:var(--amber)}
+
+/* endpoint index */
+.idx .m{font-family:var(--mono);font-weight:700;font-size:11px;padding:3px 8px;border-radius:5px;letter-spacing:.05em}
+.m.GET{background:rgba(94,234,212,.13);color:var(--teal)}
+.m.POST{background:var(--amber-soft);color:var(--amber)}
+.m.PATCH{background:var(--violet-soft);color:var(--violet)}
+.idx tr.new td{background:rgba(240,166,60,.05)}
+.newtag{font-family:var(--mono);font-size:10px;background:var(--amber);color:#1a1206;padding:2px 7px;border-radius:4px;font-weight:700;margin-left:8px}
+
+footer{border-top:1px solid var(--line);padding:34px 0 60px;color:var(--faint);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;gap:30px;padding-top:50px}
+  .cols{grid-template-columns:1fr}
+  nav.side{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px;margin-bottom:20px}
+  nav.side a{border-left:none;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px}
+  nav.side .grp{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div class="top"><div class="wrap">
+  <div class="mark">RB</div>
+  <div class="brand">Ruang Belanja <small>/ API Reference</small></div>
+  <span class="pill">v1</span>
+  <span class="pill live"><span class="dot"></span>PRODUCTION</span>
+  <div class="sp"></div>
+  <button class="copyurl" id="copyBase" title="Salin base URL">https://109062500012-laravel-online-sales.vercel.app</button>
+</div></div>
+
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Milestone M11 &middot; Tugas Evaluasi Individu</div>
+      <h1>Batalkan<br>Pesanan<em>.</em></h1>
+      <div class="sig">
+        <span class="mbadge">PATCH</span>
+        <span class="path">/api/v1/orders/<b>{order}</b>/cancel</span>
+      </div>
+      <p class="lede">Endpoint baru yang memungkinkan customer membatalkan pesanan selama status masih <code class="mono">pending</code>. Pembatalan memulihkan stok produk dan mencatat pergerakan stok secara atomik dalam satu transaksi database.</p>
+    </div>
+    <div class="spec">
+      <h3>Ringkasan Spesifikasi</h3>
+      <dl>
+        <div class="row"><dt>Autentikasi</dt><dd class="v">Bearer Token</dd></div>
+        <div class="row"><dt>Role diizinkan</dt><dd class="v">customer</dd></div>
+        <div class="row"><dt>Request body</dt><dd>Tidak ada</dd></div>
+        <div class="row"><dt>Sukses</dt><dd class="g">200 OK</dd></div>
+        <div class="row"><dt>Gagal aturan</dt><dd>422</dd></div>
+        <div class="row"><dt>Bukan pemilik</dt><dd>404</dd></div>
+        <div class="row"><dt>Cakupan test</dt><dd class="g">3 lulus / 11 asersi</dd></div>
+      </dl>
+    </div>
+  </div>
+
+  <div class="cols">
+    <nav class="side" id="side">
+      <div class="grp">Endpoint Baru</div>
+      <a href="#aturan">Aturan Bisnis</a>
+      <a href="#auth">Authorization</a>
+      <a href="#request">Request</a>
+      <a href="#response">Response</a>
+      <a href="#efek">Efek Samping</a>
+      <a href="#simulator">Simulator</a>
+      <div class="grp">Verifikasi</div>
+      <a href="#tests">Automated Tests</a>
+      <a href="#postman">Postman</a>
+      <div class="grp">Konteks</div>
+      <a href="#index">Semua Endpoint</a>
+      <a href="#deploy">Deployment</a>
+    </nav>
+
+    <main>
+      <section id="aturan" class="reveal">
+        <h2><span class="n">01</span>Aturan Bisnis</h2>
+        <p class="sub">Tiga aturan yang ditegakkan server sebelum pembatalan diproses.</p>
+        <div class="rules">
+          <div class="rule"><div><b>Hanya status pending</b><span>Pesanan yang sudah divalidasi, dikirim, atau selesai tidak dapat dibatalkan customer. Pelanggaran menghasilkan 422.</span></div></div>
+          <div class="rule"><div><b>Hanya pemilik pesanan</b><span>Token harus milik user yang membuat pesanan. Permintaan ke pesanan orang lain diperlakukan sebagai tidak ditemukan (404), bukan ditolak, agar keberadaan pesanan tidak bocor.</span></div></div>
+          <div class="rule"><div><b>Stok dipulihkan atomik</b><span>Setiap item dikembalikan ke stok produk dan dicatat sebagai pergerakan stok tipe IN. Jika satu langkah gagal, seluruh perubahan dibatalkan melalui transaksi database.</span></div></div>
+        </div>
+      </section>
+
+      <section id="auth" class="reveal">
+        <h2><span class="n">02</span>Authorization</h2>
+        <p class="sub">Endpoint dilindungi middleware <code class="mono">auth:sanctum</code> dan <code class="mono">role:customer</code>.</p>
+        <div class="card"><header><h4>Header wajib</h4></header>
+          <table>
+            <tr><th>Header</th><th>Nilai</th><th>Keterangan</th></tr>
+            <tr><td><code>Authorization</code></td><td><code>Bearer {token}</code></td><td>Token Sanctum hasil login</td></tr>
+            <tr><td><code>Accept</code></td><td><code>application/json</code></td><td>Memastikan error dikembalikan sebagai JSON</td></tr>
+          </table>
+        </div>
+        <div class="card" style="margin-top:16px"><header><h4>Mendapatkan token</h4></header>
+          <div class="bd">
+            <div class="code"><div class="bar"><span>POST /api/v1/auth/login</span><button class="copy">salin</button></div>
+<pre>{
+  "email": "abhista@example.com",
+  "password": "********",
+  "device_name": "postman"
+}</pre></div>
+            <p style="color:var(--dim);font-size:13px;margin-top:12px">Response berisi <code class="mono">access_token</code>. Tempel nilainya sebagai Bearer Token. Endpoint login dibatasi <code class="mono">throttle:10,1</code>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="request" class="reveal">
+        <h2><span class="n">03</span>Request</h2>
+        <p class="sub">Tidak memerlukan body. Identitas pesanan diambil dari path parameter.</p>
+        <div class="card"><header><h4>Path parameter</h4></header>
+          <table>
+            <tr><th>Nama</th><th>Tipe</th><th>Status</th><th>Keterangan</th></tr>
+            <tr><td><code>order</code></td><td>integer</td><td><span class="req">wajib</span></td><td>ID pesanan milik user yang sedang login</td></tr>
+          </table>
+        </div>
+        <div class="card" style="margin-top:16px"><header><h4>Contoh permintaan</h4></header>
+          <div class="bd">
+            <div class="code"><div class="bar"><span>HTTP</span><button class="copy">salin</button></div>
+<pre>PATCH /api/v1/orders/1/cancel HTTP/1.1
+Host: 109062500012-laravel-online-sales.vercel.app
+Authorization: Bearer 1|X825jYqNAWDffr1iGlRpXXYepsNV7kp2zXFOBZ23a57d887e
+Accept: application/json</pre></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="response" class="reveal">
+        <h2><span class="n">04</span>Response</h2>
+        <p class="sub">Tiga skenario keluaran. Data di bawah diambil dari respons production sesungguhnya.</p>
+        <div class="tabs" id="rtabs">
+          <button class="tab on" data-t="200"><span class="st">200</span>Sukses dibatalkan</button>
+          <button class="tab" data-t="422"><span class="st">422</span>Sudah tidak pending</button>
+          <button class="tab" data-t="404"><span class="st">404</span>Bukan pemilik</button>
+        </div>
+
+        <div class="pane on" data-p="200">
+          <span class="statusline ok">200 OK &middot; pesanan berubah menjadi cancelled</span>
+          <div class="code"><div class="bar"><span>application/json</span><button class="copy">salin</button></div>
+<pre>{
+  "data": {
+    "id": 1,
+    "code": "ORD-20261125-YX4ZEH",
+    "status": "cancelled",
+    "recipient_name": "Farros Abhista",
+    "phone": "081234567890",
+    "address": "Purwokerto",
+    "shipping": {
+      "courier": "JNE",
+      "service": "REG",
+      "eta": "2-4 hari",
+      "cost": 18000
+    },
+    "subtotal": 170000,
+    "grand_total": 188000,
+    "ordered_at": "2026-11-25T18:12:51.000000Z",
+    "validated_at": null,
+    "items": [
+      {
+        "id": 1,
+        "product_id": 13,
+        "product_name": "Kotak Penyimpanan Lipat",
+        "price": 85000,
+        "quantity": 2,
+        "subtotal": 170000
+      }
+    ]
+  }
+}</pre></div>
+        </div>
+
+        <div class="pane" data-p="422">
+          <span class="statusline err">422 Unprocessable Entity &middot; aturan bisnis dilanggar</span>
+          <div class="code"><div class="bar"><span>application/json</span><button class="copy">salin</button></div>
+<pre>{
+  "message": "Pesanan hanya dapat dibatalkan ketika status masih pending."
+}</pre></div>
+          <p style="color:var(--dim);font-size:13px;margin-top:12px">Terjadi ketika pesanan sudah berstatus <code class="mono">validated</code>, <code class="mono">cancelled</code>, atau status lanjut lainnya. Stok tidak diubah.</p>
+        </div>
+
+        <div class="pane" data-p="404">
+          <span class="statusline err">404 Not Found &middot; pesanan tidak terlihat oleh user ini</span>
+          <div class="code"><div class="bar"><span>application/json</span><button class="copy">salin</button></div>
+<pre>{
+  "message": "Not Found"
+}</pre></div>
+          <p style="color:var(--dim);font-size:13px;margin-top:12px">Dikembalikan baik ketika pesanan memang tidak ada maupun ketika pesanan milik user lain, sehingga keberadaan data tidak bocor.</p>
+        </div>
+      </section>
+
+      <section id="efek" class="reveal">
+        <h2><span class="n">05</span>Efek Samping</h2>
+        <p class="sub">Perubahan yang terjadi di database ketika pembatalan berhasil.</p>
+        <div class="card"><header><h4>Tabel terdampak</h4></header>
+          <table>
+            <tr><th>Tabel</th><th>Perubahan</th><th>Contoh nilai</th></tr>
+            <tr><td><code>orders</code></td><td>status menjadi <code>cancelled</code></td><td>pending &rarr; cancelled</td></tr>
+            <tr><td><code>products</code></td><td>stok bertambah sesuai quantity item</td><td>26 &rarr; 28</td></tr>
+            <tr><td><code>stock_movements</code></td><td>baris baru tipe IN</td><td>product_id 13, quantity 2, reference ORD-20261125-YX4ZEH</td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section id="simulator" class="reveal">
+        <h2><span class="n">06</span>Simulator Perilaku</h2>
+        <p class="sub">Pratinjau interaktif tiga skenario tanpa menyentuh server.</p>
+        <div class="sim">
+          <div style="font-family:var(--mono);font-size:12px;color:var(--faint)">PILIH SKENARIO</div>
+          <div class="chips" id="chips">
+            <button class="chip on" data-s="ok">Pesanan pending</button>
+            <button class="chip" data-s="dup">Sudah dibatalkan</button>
+            <button class="chip" data-s="own">Pesanan orang lain</button>
+          </div>
+          <button class="sendbtn" id="send">KIRIM PATCH</button>
+          <div class="simout" id="simout"></div>
+        </div>
+      </section>
+
+      <section id="tests" class="reveal">
+        <h2><span class="n">07</span>Automated Tests</h2>
+        <p class="sub">Feature test pada <code class="mono">tests/Feature/Api/CancelOrderApiTest.php</code>.</p>
+        <div class="tests">
+          <div class="test"><span class="tick">&#10003;</span><span class="nm">customer can cancel pending order and stock is restored</span><span class="ms">0.11s</span></div>
+          <div class="test"><span class="tick">&#10003;</span><span class="nm">customer cannot cancel validated order</span><span class="ms">0.01s</span></div>
+          <div class="test"><span class="tick">&#10003;</span><span class="nm">customer cannot cancel another customers order</span><span class="ms">0.01s</span></div>
+        </div>
+        <div class="testbar">
+          <div class="stat g"><b data-count="3">0</b><span>test lulus</span></div>
+          <div class="stat a"><b data-count="11">0</b><span>asersi</span></div>
+          <div class="stat"><b data-count="0" data-suffix="">0</b><span>gagal</span></div>
+        </div>
+      </section>
+
+      <section id="postman" class="reveal">
+        <h2><span class="n">08</span>Konfigurasi Postman</h2>
+        <p class="sub">Dua request tersimpan pada collection untuk bukti pengujian manual.</p>
+        <div class="card"><header><h4>Request tersimpan</h4></header>
+          <table>
+            <tr><th>Nama</th><th>Method</th><th>URL</th><th>Hasil</th></tr>
+            <tr><td>Cancel Order - Sukses</td><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/orders/1/cancel</code></td><td><span class="statusline ok" style="margin:0">200 OK</span></td></tr>
+            <tr><td>Cancel Order - Sudah Dibatalkan</td><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/orders/1/cancel</code></td><td><span class="statusline err" style="margin:0">422</span></td></tr>
+          </table>
+        </div>
+      </section>
+
+      <section id="index" class="reveal">
+        <h2><span class="n">09</span>Indeks Seluruh Endpoint</h2>
+        <p class="sub">Enam belas endpoint pada versi production. Baris bertanda adalah endpoint baru tugas individu.</p>
+        <div class="card idx"><table>
+          <tr><th>Method</th><th>Path</th><th>Akses</th></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/products</code></td><td>publik</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/products/{slug}</code></td><td>publik</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/categories</code></td><td>publik</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/shipping-services</code></td><td>publik</td></tr>
+          <tr><td><span class="m POST">POST</span></td><td><code>/api/v1/auth/login</code></td><td>publik, throttle 10/menit</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/auth/me</code></td><td>login</td></tr>
+          <tr><td><span class="m POST">POST</span></td><td><code>/api/v1/auth/logout</code></td><td>login</td></tr>
+          <tr><td><span class="m POST">POST</span></td><td><code>/api/v1/checkout</code></td><td>customer</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/orders</code></td><td>customer</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/orders/{order}</code></td><td>customer</td></tr>
+          <tr class="new"><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/orders/{order}/cancel</code><span class="newtag">BARU</span></td><td>customer</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/admin/orders</code></td><td>admin</td></tr>
+          <tr><td><span class="m GET">GET</span></td><td><code>/api/v1/admin/orders/{order}</code></td><td>admin</td></tr>
+          <tr><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/admin/orders/{order}/confirm</code></td><td>admin</td></tr>
+          <tr><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/admin/orders/{order}/status</code></td><td>admin</td></tr>
+          <tr><td><span class="m PATCH">PATCH</span></td><td><code>/api/v1/admin/orders/{order}/cancel</code></td><td>admin</td></tr>
+        </table></div>
+      </section>
+
+      <section id="deploy" class="reveal">
+        <h2><span class="n">10</span>Deployment</h2>
+        <p class="sub">Versi final yang memuat endpoint baru.</p>
+        <div class="card"><header><h4>Informasi rilis</h4></header>
+          <table>
+            <tr><th>Item</th><th>Nilai</th></tr>
+            <tr><td>Production URL</td><td><code>https://109062500012-laravel-online-sales.vercel.app</code></td></tr>
+            <tr><td>Commit</td><td><code>37ba51d</code> feat(api): add customer order cancellation with stock restoration</td></tr>
+            <tr><td>Runtime</td><td>FrankenPHP container di Vercel</td></tr>
+            <tr><td>Database</td><td>MySQL pada Railway (TCP proxy)</td></tr>
+            <tr><td>Status</td><td><span class="statusline ok" style="margin:0">Ready</span></td></tr>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<footer><div class="wrap">
+  <span>Proyek Penjualan Online Laravel &middot; Milestone M9&ndash;M11</span>
+  <span>Disusun untuk Tugas Evaluasi Individu</span>
+</div></footer>
+
+<script>
+(function(){
+  var rm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // copy buttons
+  document.querySelectorAll('.copy').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var pre = btn.closest('.code').querySelector('pre');
+      navigator.clipboard.writeText(pre.innerText).then(function(){
+        btn.textContent = 'tersalin'; btn.classList.add('done');
+        setTimeout(function(){ btn.textContent = 'salin'; btn.classList.remove('done'); }, 1600);
+      });
+    });
+  });
+  var cb = document.getElementById('copyBase');
+  cb.addEventListener('click', function(){
+    navigator.clipboard.writeText(cb.textContent).then(function(){
+      var old = cb.textContent; cb.textContent = 'tersalin ke clipboard';
+      setTimeout(function(){ cb.textContent = old; }, 1600);
+    });
+  });
+
+  // response tabs
+  var tabs = document.querySelectorAll('#rtabs .tab');
+  tabs.forEach(function(t){
+    t.addEventListener('click', function(){
+      tabs.forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      document.querySelectorAll('.pane').forEach(function(p){ p.classList.remove('on'); });
+      document.querySelector('.pane[data-p="'+t.dataset.t+'"]').classList.add('on');
+    });
+  });
+
+  // scrollspy + reveal
+  var links = Array.prototype.slice.call(document.querySelectorAll('#side a'));
+  var secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function spy(){
+    var y = window.scrollY + 120, best = 0;
+    secs.forEach(function(s,i){ if(s && s.offsetTop <= y) best = i; });
+    links.forEach(function(a,i){ a.classList.toggle('on', i===best); });
+  }
+  window.addEventListener('scroll', spy, {passive:true}); spy();
+
+  var io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+
+  // count up
+  var cio = new IntersectionObserver(function(es){
+    es.forEach(function(e){
+      if(!e.isIntersecting) return;
+      var el = e.target, target = parseInt(el.dataset.count,10);
+      cio.unobserve(el);
+      if(rm || target===0){ el.textContent = target; return; }
+      var t0 = performance.now();
+      (function step(t){
+        var p = Math.min((t-t0)/900, 1);
+        el.textContent = Math.round(target * (1-Math.pow(1-p,3)));
+        if(p<1) requestAnimationFrame(step);
+      })(t0);
+    });
+  }, {threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(function(el){ cio.observe(el); });
+
+  // simulator
+  var scenario = 'ok';
+  document.querySelectorAll('#chips .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('#chips .chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on'); scenario = c.dataset.s;
+      document.getElementById('simout').innerHTML = '';
+    });
+  });
+  var flows = {
+    ok: [
+      ['&rarr; PATCH /api/v1/orders/1/cancel', ''],
+      ['&rarr; Authorization: Bearer 1|X825...', ''],
+      ['&rarr; cek kepemilikan', '<b>user_id 2 cocok</b>'],
+      ['&rarr; cek status', '<b>pending, boleh dibatalkan</b>'],
+      ['&rarr; BEGIN transaction', ''],
+      ['&rarr; products.stock 26 + 2', '<b>28</b>'],
+      ['&rarr; insert stock_movements', '<b>type IN, qty 2</b>'],
+      ['&rarr; orders.status', '<b>cancelled</b>'],
+      ['&rarr; COMMIT', ''],
+      ['&larr; 200 OK', '<b>1.90s</b>']
+    ],
+    dup: [
+      ['&rarr; PATCH /api/v1/orders/1/cancel', ''],
+      ['&rarr; cek kepemilikan', '<b>user_id 2 cocok</b>'],
+      ['&rarr; cek status', '<b>cancelled, bukan pending</b>'],
+      ['&rarr; transaksi dibatalkan', 'stok tidak diubah'],
+      ['&larr; 422 Unprocessable Entity', '<b>635ms</b>']
+    ],
+    own: [
+      ['&rarr; PATCH /api/v1/orders/7/cancel', ''],
+      ['&rarr; cek kepemilikan', '<b>user_id 5 bukan 2</b>'],
+      ['&rarr; perlakukan sebagai tidak ada', ''],
+      ['&larr; 404 Not Found', '<b>41ms</b>']
+    ]
+  };
+  document.getElementById('send').addEventListener('click', function(){
+    var btn = this, out = document.getElementById('simout');
+    out.innerHTML = ''; btn.disabled = true; btn.textContent = 'MENGIRIM...';
+    var lines = flows[scenario], i = 0;
+    var delay = rm ? 0 : 130;
+    (function next(){
+      if(i >= lines.length){ btn.disabled = false; btn.textContent = 'KIRIM PATCH'; return; }
+      var d = document.createElement('div');
+      d.className = 'line'; d.innerHTML = lines[i][0] + (lines[i][1] ? ' &nbsp;'+lines[i][1] : '');
+      if(rm) d.style.animation = 'none';
+      out.appendChild(d); i++;
+      setTimeout(next, delay);
+    })();
+  });
+})();
+</script>
+</body>
+</html>
