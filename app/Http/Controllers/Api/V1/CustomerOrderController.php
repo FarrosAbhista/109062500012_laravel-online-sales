@@ -1,11 +1,15 @@
 <?php
+
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\OrderResource;
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\StockMovement;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 
 class CustomerOrderController extends Controller
 {
@@ -23,6 +27,39 @@ class CustomerOrderController extends Controller
     public function show(Request $request, Order $order): OrderResource
     {
         abort_unless($order->user_id === $request->user()->id, 404);
+
         return new OrderResource($order->load('items'));
+    }
+
+    public function cancel(Request $request, Order $order): OrderResource
+    {
+        abort_unless($order->user_id === $request->user()->id, 404);
+
+        if ($order->status !== 'pending') {
+            abort(422, 'Pesanan hanya dapat dibatalkan ketika status masih pending.');
+        }
+
+        DB::transaction(function () use ($order, $request): void {
+            $order->load('items');
+
+            foreach ($order->items as $item) {
+                $product = Product::whereKey($item->product_id)->lockForUpdate()->first();
+                $product->increment('stock', $item->quantity);
+
+                StockMovement::create([
+                    'product_id' => $item->product_id,
+                    'user_id' => $request->user()->id,
+                    'type' => 'IN',
+                    'quantity' => $item->quantity,
+                    'reference' => $order->code,
+                    'note' => 'Pembatalan pesanan oleh customer melalui REST API',
+                    'movement_at' => now(),
+                ]);
+            }
+
+            $order->update(['status' => 'cancelled']);
+        });
+
+        return new OrderResource($order->fresh()->load('items'));
     }
 }
